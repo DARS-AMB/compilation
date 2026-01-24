@@ -57,6 +57,7 @@ onAuthStateChanged(auth, async (user) => {
   }
 
   save.onclick = async () => {
+  try {
     const parsedLinks = links.value.split("\n").map(l => {
       const [t, u] = l.split("|");
       return { title: t.trim(), url: u.trim() };
@@ -82,9 +83,8 @@ onAuthStateChanged(auth, async (user) => {
     }
 
     alert("Perfil guardado ✅");
-  };
-});
-</script>
-
-</body>
-</html>
+  } catch (err) {
+    console.error("ERROR GUARDANDO PERFIL:", err);
+    alert("Error: " + err.message);
+  }
+};
