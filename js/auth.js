@@ -1,37 +1,34 @@
-import { auth, db } from "./firebase.js";
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+import { getAuth, signInWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
 
-import { signInWithEmailAndPassword } 
-from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+// 🔥 TU CONFIG DE FIREBASE
+const firebaseConfig = {
+  apiKey: "AIzaSyAbf24L5DXqMDFxtLhQ7C4CIa6yNwbu24",
+  authDomain: "nex-one.firebaseapp.com",
+  projectId: "nex-one",
+  storageBucket: "nex-one.firebasestorage.app",
+  messagingSenderId: "699617787988",
+  appId: "1:699617787988:web:86d7684bb537aa6d78edc1"
+};
 
-import { doc, getDoc } 
-from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+// Init
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
 
-document.getElementById("loginBtn").addEventListener("click", async () => {
+// Botón login
+document.getElementById("loginBtn").addEventListener("click", () => {
   const email = document.getElementById("email").value;
   const password = document.getElementById("password").value;
 
-  try {
-    const userCredential = await signInWithEmailAndPassword(auth, email, password);
-    const uid = userCredential.user.uid;
+  signInWithEmailAndPassword(auth, email, password)
+    .then((userCredential) => {
+      console.log("Login OK:", userCredential.user.email);
 
-    const ref = doc(db, "users", uid);
-    const snap = await getDoc(ref);
-
-    if (!snap.exists()) {
-      alert("Usuario sin rol");
-      return;
-    }
-
-    const role = snap.data().role;
-
-    if (role === "admin") {
-      window.location.href = "admin.html";
-    } else {
+      // 👉 redirección provisional
       window.location.href = "dashboard.html";
-    }
-
-  } catch (e) {
-    alert("Error al iniciar sesión");
-    console.error(e);
-  }
+    })
+    .catch((error) => {
+      alert("Error: " + error.message);
+      console.error(error);
+    });
 });
