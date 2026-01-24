@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Mi perfil</title>
+</head>
+<body>
+
+<h2>Crear / editar perfil</h2>
+
+<input id="username" placeholder="Nombre de usuario (solo una vez)" /><br><br>
+<input id="displayName" placeholder="Nombre visible" /><br><br>
+<input id="photo" placeholder="URL de foto" /><br><br>
+
+<label>Color fondo</label>
+<input type="color" id="bg"><br><br>
+
+<label>Color texto</label>
+<input type="color" id="text"><br><br>
+
+<textarea id="links" placeholder="Título | URL (una por línea)"></textarea><br><br>
+
+<button id="save">Guardar</button>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+import { getFirestore, doc, getDoc, setDoc, updateDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+const app = initializeApp({
+  apiKey: "AIzaSyAbf24L5DXqMFDFxtlHq7C4CIa6yNwbu24",
+  authDomain: "nex-one.firebaseapp.com",
+  projectId: "nex-one"
+});
+
+const auth = getAuth(app);
+const db = getFirestore(app);
+
+onAuthStateChanged(auth, async (user) => {
+  if (!user) {
+    location.href = "login.html";
+    return;
+  }
+
+  const ref = doc(db, "profiles", user.uid);
+  const snap = await getDoc(ref);
+
+  if (snap.exists()) {
+    const p = snap.data();
+    username.value = p.username;
+    username.disabled = true; // 🔒
+    displayName.value = p.displayName;
+    photo.value = p.photo;
+    bg.value = p.theme.bg;
+    text.value = p.theme.text;
+    links.value = p.links.map(l => `${l.title} | ${l.url}`).join("\n");
+  }
+
+  save.onclick = async () => {
+    const parsedLinks = links.value.split("\n").map(l => {
+      const [t, u] = l.split("|");
+      return { title: t.trim(), url: u.trim() };
+    });
+
+    if (snap.exists()) {
+      await updateDoc(ref, {
+        displayName: displayName.value,
+        photo: photo.value,
+        theme: { bg: bg.value, text: text.value },
+        links: parsedLinks
+      });
+    } else {
+      await setDoc(ref, {
+        owner: user.uid,
+        username: username.value.toLowerCase(),
+        displayName: displayName.value,
+        photo: photo.value,
+        theme: { bg: bg.value, text: text.value },
+        links: parsedLinks,
+        createdAt: serverTimestamp()
+      });
+    }
+
+    alert("Perfil guardado ✅");
+  };
+});
+</script>
+
+</body>
+</html>
